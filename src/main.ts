@@ -1,8 +1,8 @@
 import {
-    addIcon,
-    MarkdownPostProcessorContext,
+    addIcon, type App,
+    type MarkdownPostProcessorContext, MarkdownView,
     Notice,
-    ObsidianProtocolHandler,
+    type ObsidianProtocolHandler,
     parseYaml,
     Plugin,
     WorkspaceLeaf
@@ -10,27 +10,27 @@ import {
 import domtoimage from "dom-to-image";
 
 import StatBlockRenderer from "./view/statblock";
-import { nanoid } from "./util/util";
-import type { Monster, StatblockParameters } from "../index";
+import {nanoid} from "./util/util";
+import {FrontMatterMonster, type Monster, type StatblockParameters} from "../index";
 import StatblockSettingTab from "./settings/settings";
 import fastCopy from "fast-copy";
 
-import type { HomebrewCreature } from "obsidian-overload";
+import type {HomebrewCreature} from "obsidian-overload";
 import type {
     DefaultLayout,
     Layout,
     StatblockItem
 } from "./layouts/layout.types";
-import { Layout5e } from "./layouts/basic 5e/basic5e";
-import { StatblockSuggester } from "./suggest";
-import { DefaultLayouts } from "./layouts";
-import type { StatblockData } from "index";
+import {Layout5e} from "./layouts/basic 5e/basic5e";
+import {StatblockSuggester} from "./suggest";
+import {DefaultLayouts} from "./layouts";
+import type {StatblockData} from "index";
 import LayoutManager from "./layouts/manager";
-import { CREATURE_VIEW, CreatureView } from "./combatant";
-import { API } from "./api/api";
-import { Linkifier } from "./parser/linkify";
-import { Bestiary } from "./bestiary/bestiary";
-import { ExpectedValue } from "@javalent/dice-roller";
+import {CREATURE_VIEW, CreatureView} from "./combatant";
+import {API} from "./api/api";
+import {Linkifier} from "./parser/linkify";
+import {Bestiary} from "./bestiary/bestiary";
+import {ExpectedValue} from "@javalent/dice-roller";
 
 export const DICE_ROLLER_SOURCE = "FANTASY_STATBLOCKS_PLUGIN";
 
@@ -70,16 +70,19 @@ export default class StatBlockPlugin extends Plugin {
         const roller = window.DiceRoller.getRollerSync(str, DICE_ROLLER_SOURCE);
         return roller;
     }
+
     getRollerString(str: string) {
         if (!this.canUseDiceRoller) return str;
         return window.DiceRoller.getRollerString(str, DICE_ROLLER_SOURCE);
     }
+
     get diceRollerInstalled() {
         if (window.DiceRoller != null) {
             return true;
         }
         return false;
     }
+
     get canUseDiceRoller() {
         if (this.diceRollerInstalled) {
             return this.settings.useDice;
@@ -93,6 +96,7 @@ export default class StatBlockPlugin extends Plugin {
         if (leaf && leaf.view && leaf.view instanceof CreatureView)
             return leaf.view;
     }
+
     async openCreatureView(newPane: boolean = false) {
         let leaf: WorkspaceLeaf;
         const existing = this.app.workspace.getLeavesOfType(CREATURE_VIEW);
@@ -128,6 +132,7 @@ export default class StatBlockPlugin extends Plugin {
             }
         }
     };
+
     async onload() {
         console.log("Fantasy StatBlocks loaded");
         this.app.workspace.trigger("fantasy-statblocks:loaded", null);
@@ -202,7 +207,7 @@ export default class StatBlockPlugin extends Plugin {
         this.addSettingTab(new StatblockSettingTab(this.app, this));
 
         (window["FantasyStatblocks"] = this.api) &&
-            this.register(() => delete window["FantasyStatblocks"]);
+        this.register(() => delete window["FantasyStatblocks"]);
 
         this.registerMarkdownCodeBlockProcessor(
             "statblock",
@@ -251,7 +256,7 @@ export default class StatBlockPlugin extends Plugin {
             }
             this.settings.default = (
                 this.layouts.find(
-                    ({ name }) => name == this.settings.default
+                    ({name}) => name == this.settings.default
                 ) ?? Layout5e
             ).id;
 
@@ -290,6 +295,7 @@ export default class StatBlockPlugin extends Plugin {
                 }
             }
         }
+
         for (const layout of this.settings.layouts) {
             fixSpells(...layout.blocks);
         }
@@ -301,6 +307,7 @@ export default class StatBlockPlugin extends Plugin {
             patch: Number(version[2])
         };
     }
+
     async saveSettings() {
         this.app.workspace.trigger(
             "fantasy-statblocks:settings-change",
@@ -308,9 +315,11 @@ export default class StatBlockPlugin extends Plugin {
         );
         await this.saveData(this.settings);
     }
+
     async loadData(): Promise<StatblockData> {
         return (await super.loadData()) as StatblockData;
     }
+
     async saveData(settings: StatblockData) {
         /* if (this.settings.atomicWrite) {
             try {
@@ -358,6 +367,7 @@ export default class StatBlockPlugin extends Plugin {
             await this.saveSettings();
         }
     }
+
     async saveMonsters(monsters: Monster[]) {
         for (let monster of monsters) {
             await this.saveMonster(monster, false);
@@ -384,35 +394,36 @@ export default class StatBlockPlugin extends Plugin {
         console.log("Fantasy StatBlocks unloaded");
 
         this.app.workspace
-            .getLeavesOfType(CREATURE_VIEW)
-            .forEach((leaf) => leaf.detach());
+        .getLeavesOfType(CREATURE_VIEW)
+        .forEach((leaf) => leaf.detach());
     }
 
     exportAsPng(name: string, containerEl: Element) {
         function filter(node: HTMLElement) {
             return !node.hasClass || !node.hasClass("clickable-icon");
         }
+
         const content =
             containerEl.querySelector<HTMLDivElement>(".statblock-content");
         if (content) delete content.style["boxShadow"];
         domtoimage
-            .toPng(containerEl, {
-                filter: filter,
-                style: { height: "100%" }
-            })
-            .then((url) => {
-                const link = document.createElement("a");
-                link.download = name + ".png";
-                link.href = url;
-                link.click();
-                link.detach();
-            })
-            .catch((e) => {
-                new Notice(
-                    `There was an error creating the image: \n\n${e.message}`
-                );
-                console.error(e);
-            });
+        .toPng(containerEl, {
+            filter: filter,
+            style: {height: "100%"}
+        })
+        .then((url) => {
+            const link = document.createElement("a");
+            link.download = name + ".png";
+            link.href = url;
+            link.click();
+            link.detach();
+        })
+        .catch((e) => {
+            new Notice(
+                `There was an error creating the image: \n\n${e.message}`
+            );
+            console.error(e);
+        });
     }
 
     get layouts() {
@@ -427,26 +438,60 @@ export default class StatBlockPlugin extends Plugin {
         return this.manager.getLayoutOrDefault(monster.layout);
     }
 
+    parseFrontMatter(app: App): FrontMatterMonster {
+        const activeView = app.workspace.getActiveViewOfType(MarkdownView);
+        if (!activeView?.file) return {};
+
+        const cache = this.app.metadataCache.getFileCache(activeView.file);
+        const frontmatter = cache?.frontmatter;
+        if (!frontmatter) return {};
+
+        const monster = new FrontMatterMonster();
+
+        for (const key of Object.keys(monster) as (keyof FrontMatterMonster)[]) {
+            if (key in frontmatter && frontmatter[key] !== null) {
+                monster[key] = frontmatter[key];
+            }
+        }
+
+        return monster;
+    }
+
     async postprocessor(
         source: string,
         el: HTMLElement,
         ctx: MarkdownPostProcessorContext
     ) {
+
+        debugger // TODO postprocessor
+
         try {
             /** Replace Links */
             source = Linkifier.transformSource(source);
 
             /** Get Parameters */
+
+                // TODO read frontMatter as Monster
+
+            let frontMatterParams: FrontMatterMonster = this.parseFrontMatter(this.app);
             let params: StatblockParameters = parseYaml(source);
+
+            this.mergeParams(params, frontMatterParams);
+
+            // TODO merge frontMatterParams + params
 
             el.addClass("statblock-plugin-container");
             el.parentElement?.addClass("statblock-plugin-parent");
+
+            const frontmatter = ctx.frontmatter;
+
+            debugger // TODO what is frontmatter
 
             let statblock = new StatBlockRenderer({
                 container: el,
                 plugin: this,
                 params,
-                context: ctx.sourcePath
+                context: ctx.sourcePath,
             });
 
             ctx.addChild(statblock);
@@ -456,14 +501,64 @@ export default class StatBlockPlugin extends Plugin {
             pre.setText(`\`\`\`statblock
 There was an error rendering the statblock:
 ${e.stack
-    .split("\n")
-    .filter((line: string) => !/^at/.test(line?.trim()))
-    .join("\n")}
+            .split("\n")
+            .filter((line: string) => !/^at/.test(line?.trim()))
+            .join("\n")}
 \`\`\``);
         }
     }
+
     //backwards-compat
     render(creature: HomebrewCreature, el: HTMLElement, display?: string) {
         this.api.render(creature, el, display);
+    }
+
+    private isValidMonsterFieldType(key: keyof FrontMatterMonster, value: unknown): boolean {
+        if (value === null || value === undefined) return false;
+
+        switch (key) {
+            case "hp":
+                return typeof value === "number";
+
+            case "ac":
+            case "cr":
+                return typeof value === "string" || typeof value === "number";
+
+            case "image":
+            case "name":
+            case "size":
+            case "type":
+            case "subtype":
+            case "alignment":
+            case "hit_dice":
+            case "speed":
+                return typeof value === "string";
+
+            default:
+                return false;
+        }
+    }
+
+    private mergeParams(params: StatblockParameters, frontMatterParams: FrontMatterMonster) {
+
+        // Extract defined properties from the FrontMatterMonster class instance
+        const monsterKeys = Object.keys(new FrontMatterMonster()) as (keyof FrontMatterMonster)[];
+
+        const isNullish = (x: any) => x === undefined || x === null;
+
+        debugger
+
+        for (const key of monsterKeys) {
+            const fmValue = frontMatterParams[key];
+
+            if (isNullish(fmValue)) continue;
+            if (!this.isValidMonsterFieldType(key, fmValue)) continue;
+
+            const paramValue = params[key];
+
+            if (!isNullish(paramValue)) continue;
+
+            (params as Record<string, unknown>)[key] = fmValue;
+        }
     }
 }

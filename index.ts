@@ -1,5 +1,5 @@
-import type { API } from "src/api/api";
-import type { DefaultLayout, Layout } from "src/layouts/layout.types";
+import type {API} from "src/api/api";
+import type {DefaultLayout, Layout} from "src/layouts/layout.types";
 
 export type ability =
     | "strength"
@@ -21,6 +21,21 @@ export type fage_ability =
 
 export type AbilitySkill = { [key: string]: number }
 export type TraitAbilitySkill = Trait | AbilitySkill;
+
+
+export class FrontMatterMonster {
+    image?: string = undefined;
+    name?: string = undefined;
+    size?: string = undefined;
+    type?: string = undefined;
+    subtype?: string = undefined;
+    alignment?: string = undefined;
+    ac?: string | number = undefined;
+    hp?: number = undefined;
+    hit_dice?: string = undefined;
+    speed?: string = undefined;
+    cr?: string | number = undefined;
+}
 
 export interface Monster {
     image?: string;
@@ -112,6 +127,7 @@ export interface Monster {
     [key: string]: any;
 }
 
+
 export interface StatblockParameters
     extends Omit<
         Monster,
@@ -128,12 +144,14 @@ export interface StatblockParameters
     reactions?: Trait[];
 }
 
+
 export type Spell = string | { [key: string]: string };
 
 export interface Trait {
     name: string;
     desc: string;
     traits?: Trait[];
+
     [key: string]: any;
 }
 
