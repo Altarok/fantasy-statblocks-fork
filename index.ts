@@ -22,21 +22,6 @@ export type fage_ability =
 export type AbilitySkill = { [key: string]: number }
 export type TraitAbilitySkill = Trait | AbilitySkill;
 
-
-export class FrontMatterMonster {
-    image?: string = undefined;
-    name?: string = undefined;
-    size?: string = undefined;
-    type?: string = undefined;
-    subtype?: string = undefined;
-    alignment?: string = undefined;
-    ac?: string | number = undefined;
-    hp?: number = undefined;
-    hit_dice?: string = undefined;
-    speed?: string = undefined;
-    cr?: string | number = undefined;
-}
-
 export interface Monster {
     image?: string;
     name: string;
